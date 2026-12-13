@@ -324,6 +324,26 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearInput();
 });
 
+const dpad = document.querySelector('.dpad');
+dpad.addEventListener('contextmenu', (event) => {
+  event.preventDefault();
+  clearInput();
+});
+dpad.addEventListener('selectstart', (event) => event.preventDefault());
+
+function releaseDirection(event) {
+  const held = pointers.get(event.pointerId);
+  if (!held) return;
+  pointers.delete(event.pointerId);
+  if (![...pointers.values()].some((value) => value.button === held.button)) {
+    held.button.classList.remove('pressed');
+  }
+}
+
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, releaseDirection, { capture: true });
+}
+
 for (const button of document.querySelectorAll('[data-dir]')) {
   button.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || dialog.open) return;
@@ -332,12 +352,7 @@ for (const button of document.querySelectorAll('[data-dir]')) {
     button.classList.add('pressed');
     pointers.set(event.pointerId, { button, dir: button.dataset.dir });
   });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    button.addEventListener(type, (event) => {
-      pointers.delete(event.pointerId);
-      if (![...pointers.values()].some((value) => value.button === button)) button.classList.remove('pressed');
-    });
-  }
+  button.addEventListener('lostpointercapture', releaseDirection);
 }
 action.addEventListener('click', interact);
 canvas.addEventListener('click', (event) => {

@@ -52,7 +52,12 @@ canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; 
   font-size: 12px;
   line-height: 1.25;
 }
-.controls { touch-action: none; user-select: none; }
+.controls, .controls button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .dpad {
   display: grid;
   grid-template-columns: repeat(3, 44px);
@@ -66,11 +71,20 @@ canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; 
   background: #684b61;
   font-weight: 700;
 }
-.dpad button { font-size: 22px; touch-action: none; }
+.dpad button { display: grid; place-items: center; padding: 0; }
+.dpad button::before {
+  content: '';
+  width: 18px;
+  height: 19px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 48%, 68% 48%, 68% 100%, 32% 100%, 32% 48%, 0 48%);
+  transform: rotate(var(--arrow-angle, 0deg));
+  pointer-events: none;
+}
 [data-dir="up"] { grid-column: 2; }
-[data-dir="left"] { grid-column: 1; grid-row: 2; }
-[data-dir="down"] { grid-column: 2; grid-row: 2; }
-[data-dir="right"] { grid-column: 3; grid-row: 2; }
+[data-dir="left"] { grid-column: 1; grid-row: 2; --arrow-angle: -90deg; }
+[data-dir="down"] { grid-column: 2; grid-row: 2; --arrow-angle: 180deg; }
+[data-dir="right"] { grid-column: 3; grid-row: 2; --arrow-angle: 90deg; }
 .dpad button:active, .dpad button.pressed, .action:active:enabled {
   background: #876176;
   transform: translateY(2px);
