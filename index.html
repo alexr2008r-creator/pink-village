@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#302637">
+  <title>Розовая деревня</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <div>
+        <p class="dedication">Для Насти</p>
+        <h1>Розовая деревня</h1>
+      </div>
+      <button id="journal" class="journal" type="button" aria-label="Открыть записки">
+        <span aria-hidden="true">✉</span> <span id="count">0 / 5</span>
+      </button>
+    </header>
+    <section class="frame" aria-label="Игровая карта">
+      <canvas id="world" width="384" height="416" aria-label="Пиксельная деревня"></canvas>
+      <aside class="music" id="music" hidden aria-label="Музыка">
+        <div>
+          <strong>наша песня</strong>
+          <span>Not 4 U</span>
+          <small>Boulevard Depo &amp; PHARAOH</small>
+        </div>
+        <button id="music-toggle" type="button" aria-label="Поставить на паузу">Ⅱ</button>
+      </aside>
+    </section>
+    <p id="objective" class="objective" aria-live="polite">Загляни в почтовый ящик у тропинки.</p>
+    <section class="controls" aria-label="Управление">
+      <div class="dpad">
+        <button type="button" data-dir="up" aria-label="Вверх">↑</button>
+        <button type="button" data-dir="left" aria-label="Влево">←</button>
+        <button type="button" data-dir="down" aria-label="Вниз">↓</button>
+        <button type="button" data-dir="right" aria-label="Вправо">→</button>
+      </div>
+      <button id="action" class="action" type="button" disabled>Прочитать</button>
+    </section>
+    <footer>Sprout Lands · Cup Nooble</footer>
+  </main>
+  <dialog id="letter" aria-labelledby="letter-title">
+    <div class="letter-inner">
+      <div id="letter-mark" class="letter-mark" aria-hidden="true">✉</div>
+      <h2 id="letter-title"></h2>
+      <div id="letter-content"></div>
+      <form method="dialog"><button id="letter-close" type="submit">Дальше</button></form>
+    </div>
+  </dialog>
+  <audio id="song" preload="metadata" src="assets/not-4-u.mp3"></audio>
+</body>
+</html>
