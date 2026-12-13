@@ -79,6 +79,7 @@ const directions = { down: 0, up: 1, right: 2, left: 3 };
 const player = { ...spawn, facing: 'down', step: 0, moving: false };
 const keys = new Map();
 const pointers = new Map();
+const touches = new Map();
 const objects = {};
 let found = 0;
 let room = false;
@@ -172,8 +173,8 @@ function updateTarget() {
 
 function clearInput() {
   keys.clear();
-  for (const { button } of pointers.values()) button.classList.remove('pressed');
   pointers.clear();
+  touches.clear();
   player.moving = false;
 }
 
@@ -309,7 +310,10 @@ for (const event of ['pointerup', 'keydown', 'click']) {
 
 window.addEventListener('keydown', (event) => {
   if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
-  const direction = keyDirections.get(event.code);
+  const controlDirection = ['Enter', 'Space'].includes(event.code) && event.target instanceof HTMLElement
+    ? event.target.closest('.dpad [data-dir]')?.dataset.dir
+    : undefined;
+  const direction = keyDirections.get(event.code) ?? controlDirection;
   if (direction) {
     event.preventDefault();
     keys.set(event.code, direction);
@@ -329,30 +333,42 @@ dpad.addEventListener('contextmenu', (event) => {
   event.preventDefault();
   clearInput();
 });
-dpad.addEventListener('selectstart', (event) => event.preventDefault());
-
-function releaseDirection(event) {
-  const held = pointers.get(event.pointerId);
-  if (!held) return;
-  pointers.delete(event.pointerId);
-  if (![...pointers.values()].some((value) => value.button === held.button)) {
-    held.button.classList.remove('pressed');
-  }
+for (const type of ['selectstart', 'dragstart']) {
+  dpad.addEventListener(type, (event) => event.preventDefault());
 }
 
+const releasePointer = (event) => pointers.delete(event.pointerId);
 for (const type of ['pointerup', 'pointercancel']) {
-  window.addEventListener(type, releaseDirection, { capture: true });
+  window.addEventListener(type, releasePointer, { capture: true });
 }
 
-for (const button of document.querySelectorAll('[data-dir]')) {
-  button.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || dialog.open) return;
+for (const control of dpad.querySelectorAll('[data-dir]')) {
+  control.addEventListener('touchstart', (event) => {
+    if (dialog.open) return;
     event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    button.classList.add('pressed');
-    pointers.set(event.pointerId, { button, dir: button.dataset.dir });
+    for (const touch of event.changedTouches) touches.set(touch.identifier, control.dataset.dir);
+  }, { passive: false });
+
+  control.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' || event.button !== 0 || dialog.open) return;
+    event.preventDefault();
+    control.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, control.dataset.dir);
   });
-  button.addEventListener('lostpointercapture', releaseDirection);
+  control.addEventListener('lostpointercapture', releasePointer);
+}
+
+for (const type of ['touchend', 'touchcancel']) {
+  window.addEventListener(type, (event) => {
+    let released = false;
+    for (const touch of event.changedTouches) {
+      if (touches.delete(touch.identifier)) released = true;
+    }
+    if (released && event.type === 'touchend') {
+      if (event.cancelable) event.preventDefault();
+      startAmbience();
+    }
+  }, { capture: true, passive: false });
 }
 action.addEventListener('click', interact);
 canvas.addEventListener('click', (event) => {
@@ -375,7 +391,7 @@ for (const event of ['play', 'pause', 'ended', 'error']) song.addEventListener(e
 
 function update(delta) {
   if (!loaded || dialog.open) return;
-  const held = new Set([...keys.values(), ...Array.from(pointers.values(), (value) => value.dir)]);
+  const held = new Set([...keys.values(), ...pointers.values(), ...touches.values()]);
   const dx = Number(held.has('right')) - Number(held.has('left'));
   const dy = Number(held.has('down')) - Number(held.has('up'));
   const magnitude = Math.hypot(dx, dy);

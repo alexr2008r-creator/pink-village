@@ -19,7 +19,7 @@ body {
     max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 button { font: inherit; cursor: pointer; color: inherit; }
-button:focus-visible { outline: 2px solid #fff3bb; outline-offset: 3px; }
+button:focus-visible, .dpad [data-dir]:focus-visible { outline: 2px solid #fff3bb; outline-offset: 3px; }
 .game { width: min(100%, 460px, max(280px, calc((100dvh - 211px) * .923))); }
 header, .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 header { margin: 0 2px 9px; }
@@ -52,7 +52,7 @@ canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; 
   font-size: 12px;
   line-height: 1.25;
 }
-.controls, .controls button {
+.controls, .controls * {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -64,15 +64,15 @@ canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; 
   grid-template-rows: repeat(2, 44px);
   gap: 3px;
 }
-.dpad button, .action {
+.dpad [data-dir], .action {
   border: 1px solid #977187;
   border-radius: 7px;
   box-shadow: 0 3px 0 #221c29;
   background: #684b61;
   font-weight: 700;
 }
-.dpad button { display: grid; place-items: center; padding: 0; }
-.dpad button::before {
+.dpad [data-dir] { display: grid; place-items: center; cursor: pointer; }
+.dpad [data-dir]::before {
   content: '';
   width: 18px;
   height: 19px;
@@ -85,7 +85,7 @@ canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; 
 [data-dir="left"] { grid-column: 1; grid-row: 2; --arrow-angle: -90deg; }
 [data-dir="down"] { grid-column: 2; grid-row: 2; --arrow-angle: 180deg; }
 [data-dir="right"] { grid-column: 3; grid-row: 2; --arrow-angle: 90deg; }
-.dpad button:active, .dpad button.pressed, .action:active:enabled {
+.action:active:enabled {
   background: #876176;
   transform: translateY(2px);
   box-shadow: 0 1px 0 #221c29;
