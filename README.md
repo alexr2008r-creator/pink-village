@@ -11,4 +11,4 @@
 ## Авторы
 
 - Часть графики — Sprout Lands Basic Pack, Cup Nooble. Условия использования находятся в `assets/sprout-lands-license.txt`.
-- Музыка — «Not 4 U», Boulevard Depo & PHARAOH.
+- Музыка — «Music Box Song» в деревне и «Not 4 U» (Boulevard Depo & PHARAOH) в доме.

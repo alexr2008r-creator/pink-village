@@ -57,6 +57,8 @@ const objective = byId('objective');
 const action = byId('action');
 const journal = byId('journal');
 const count = byId('count');
+const ambience = byId('ambience');
+ambience.volume = 0.22;
 const song = byId('song');
 const music = byId('music');
 const musicToggle = byId('music-toggle');
@@ -213,6 +215,7 @@ function sayFinale() {
 
 function enterHome() {
   room = true;
+  ambience.pause();
   enteredAt = performance.now();
   Object.assign(player, { x: 193, y: 335, facing: 'up', moving: false });
   Object.assign(pug, pugStart, { progress: 0 });
@@ -221,6 +224,10 @@ function enterHome() {
   updateTarget();
   music.hidden = false;
   startMusic();
+}
+
+function startAmbience() {
+  if (!room && ambience.paused) ambience.play().catch(() => {});
 }
 
 function startMusic() {
@@ -288,12 +295,17 @@ function restart() {
   updateObjective();
   updateTarget();
   dialog.close();
+  startAmbience();
 }
 
 const keyDirections = new Map([
   ['ArrowUp', 'up'], ['KeyW', 'up'], ['ArrowDown', 'down'], ['KeyS', 'down'],
   ['ArrowLeft', 'left'], ['KeyA', 'left'], ['ArrowRight', 'right'], ['KeyD', 'right'],
 ]);
+
+for (const event of ['pointerup', 'keydown', 'click']) {
+  document.addEventListener(event, startAmbience);
+}
 
 window.addEventListener('keydown', (event) => {
   if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
